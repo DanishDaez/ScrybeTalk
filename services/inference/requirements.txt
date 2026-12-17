@@ -1,0 +1,16 @@
+# Web server and API dependencies
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+pydantic>=2.0.0
+requests>=2.32.0
+
+# Audio processing
+soundfile>=0.12.1
+librosa>=0.10.2
+
+# PyTorch and GPU inference (installed automatically in Google Colab / GPU host)
+# Note: For real inference, Nemotron-3-Diarization requires Transformers from source:
+#   pip install git+https://github.com/huggingface/transformers
+# And ASR requires NeMo:
+#   pip install 'nemo-toolkit[asr]>=3.0.0'

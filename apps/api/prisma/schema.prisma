@@ -1,0 +1,189 @@
+// ==============================================================================
+// Prisma Schema: Database Models and Relations
+// ==============================================================================
+//
+// WHAT IS PRISMA?
+// ---------------
+// Prisma is a modern TypeScript ORM (Object-Relational Mapper).
+// Instead of writing raw SQL strings (e.g. `SELECT * FROM "Job" WHERE id = $1`),
+// Prisma generates a type-safe TypeScript client.
+//
+// When we define models below and run `npx prisma generate`, Prisma creates TypeScript
+// types and methods like:
+//   const job = await prisma.job.findUnique({ where: { id: "..." } });
+// This guarantees that any database queries match our TypeScript types at compile time!
+//
+// HOW MIGRATIONS WORK:
+// --------------------
+// Running `npx prisma migrate dev --name init` compares this file with your PostgreSQL
+// database, generates SQL migration scripts, and applies them to create or alter tables.
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // We use PostgreSQL (Neon serverless PostgreSQL in dev and production).
+  // `url` uses the pooled PgBouncer connection string at runtime.
+  // `directUrl` uses the unpooled connection string for Prisma Migrate advisory locks.
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ------------------------------------------------------------------------------
+// Job Status Enum
+// ------------------------------------------------------------------------------
+// An enum restricts a database column to a specific, predefined set of string values.
+// This prevents invalid statuses (like "in_progress" or "complete") from ever being saved.
+enum JobStatus {
+  queued      // File uploaded, waiting in the in-process background queue for worker
+  processing  // Background worker is converting audio or generating transcript
+  done        // Transcription complete, transcript saved
+  failed      // Error occurred (details in `error` field)
+}
+
+// ------------------------------------------------------------------------------
+// Job Model
+// ------------------------------------------------------------------------------
+// Represents an audio/video transcription task submitted by a user.
+model Job {
+  // Unique identifier for the job. We use `cuid()` (Collision-resistant Unique Identifier)
+  // which produces URL-safe, globally unique strings like "clrk1928a000108l41k1078gh".
+  id               String      @id @default(cuid())
+
+  // Links this job to its owner for multi-tenant data isolation.
+  // Defaults to "user_default" so development and unauthenticated flows work seamlessly.
+  userId           String      @default("user_default")
+
+  // Current processing status of the job
+  status           JobStatus   @default(queued)
+
+  // The original name of the uploaded file (e.g. "meeting-recording.mp3")
+  originalFilename String
+
+  // The MIME type detected on upload (e.g. "audio/mpeg", "video/mp4")
+  mimeType         String
+
+  // Absolute or relative path to the original/uploaded file on the local file system
+  filePath         String
+
+  // Path to the 16 kHz mono normalized WAV file created by FFmpeg
+  normalizedPath   String?
+
+  // Audio duration in seconds (computed by FFmpeg / ffprobe during normalization)
+  duration         Float?
+
+  // Target language code (e.g. "en-US", "auto")
+  language         String?
+
+  // Human-readable error message if the job failed
+  error            String?
+
+  // Number of times a worker has atomically claimed this job.
+  // Used by startup recovery as a crash-loop guard (jobs claimed >= 3 times are marked failed).
+  attempts         Int         @default(0)
+
+  // Timestamp when the job was uploaded/created
+  createdAt        DateTime    @default(now())
+
+  // Timestamp when the job record was last updated
+  updatedAt        DateTime    @updatedAt
+
+  // 1-to-1 relationship with Transcript.
+  // If this Job is deleted, `onDelete: Cascade` automatically deletes the associated Transcript.
+  transcript       Transcript?
+
+  // 1-to-many relationship with Translation (one row per target language).
+  // Deleting this Job cascades to its translations, so removed audio leaves no text behind.
+  translations     Translation[]
+
+  // Indexes for fast multi-tenant lookups
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+
+  // Maps this model to a lower-case table name "jobs" in PostgreSQL
+  @@map("jobs")
+}
+
+// ------------------------------------------------------------------------------
+// Transcript Model
+// ------------------------------------------------------------------------------
+// Stores the speaker-labelled transcription output for a completed Job.
+model Transcript {
+  id        String   @id @default(cuid())
+
+  // Denormalized user ID for fast direct multi-tenant query filtering
+  userId    String   @default("user_default")
+
+  // Foreign key pointing to Job.id. Marked @unique for a 1-to-1 relationship.
+  jobId     String   @unique
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  // JSON storage for speaker turns: array of Turn objects
+  // [{ speaker: 0, start: 0.18, end: 4.23, text: "Hello..." }, ...]
+  turnsJson Json
+
+  // Optional JSON storage for raw word-level timestamps: array of Word objects
+  // [{ word: "Hello", start: 0.18, end: 0.52 }, ...]
+  wordsJson Json?
+
+  // Identifier for the provider that generated this transcript (e.g. "fixture", "nemotron")
+  provider  String
+
+  // Timestamp when the transcript was generated and saved
+  createdAt DateTime @default(now())
+
+  // Index for fast lookups by owner
+  @@index([userId])
+
+  // Maps this model to a lower-case table name "transcripts" in PostgreSQL
+  @@map("transcripts")
+}
+
+// ------------------------------------------------------------------------------
+// Translation Model
+// ------------------------------------------------------------------------------
+// Persists one translated copy of a Job's transcript per target language.
+//
+// WHY THIS EXISTS:
+// ----------------
+// Translations used to live in an in-memory `Map` inside the jobs router. That map
+// was wiped every time the Node process restarted, so users had to re-translate
+// (and re-pay for LLM calls) after every deploy. Storing the translated turns in
+// PostgreSQL makes them durable.
+model Translation {
+  id             String   @id @default(cuid())
+
+  // Denormalized user ID for fast multi-tenant filtering, copied from the parent Job.
+  userId         String   @default("user_default")
+
+  // Foreign key to Job.id. Deleting the job cascades to its translations.
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  // Canonical lowercase target language code ("es", "fr", ...).
+  // We always store it lowercased so "ES" and "es" cannot create duplicate rows.
+  targetLanguage String
+
+  // JSON array of translated Turn objects with the original speaker IDs and timestamps.
+  turnsJson      Json
+
+  // Timestamp when the translation was first generated
+  createdAt      DateTime @default(now())
+
+  // Timestamp when the translation row was last written
+  updatedAt      DateTime @updatedAt
+
+  // A job can only have one stored translation per target language.
+  // Prisma exposes this compound key as `jobId_targetLanguage` in queries.
+  @@unique([jobId, targetLanguage])
+
+  // Index for fast lookups by owner
+  @@index([userId])
+
+  // Maps this model to a lower-case table name "translations" in PostgreSQL
+  @@map("translations")
+}

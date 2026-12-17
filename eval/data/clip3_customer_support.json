@@ -1,0 +1,44 @@
+{
+  "id": "clip3_customer_support",
+  "title": "Customer Support Call",
+  "duration": 52.0,
+  "speakerCount": 2,
+  "turns": [
+    {
+      "speaker": 0,
+      "start": 0.3,
+      "end": 6.8,
+      "text": "Thank you for calling cloud support, my name is Alex. How can I help you today?"
+    },
+    {
+      "speaker": 1,
+      "start": 7.1,
+      "end": 16.4,
+      "text": "Hi Alex, I'm having trouble connecting to our WebSocket live transcription endpoint from our browser app."
+    },
+    {
+      "speaker": 0,
+      "start": 16.8,
+      "end": 26.2,
+      "text": "I can certainly assist with that. Are you connecting over secure HTTPS or testing on localhost?"
+    },
+    {
+      "speaker": 1,
+      "start": 26.5,
+      "end": 35.8,
+      "text": "We were testing over an HTTP IP address, which gave a microphone permission error in Chrome."
+    },
+    {
+      "speaker": 0,
+      "start": 36.2,
+      "end": 45.6,
+      "text": "Modern browsers enforce secure context requirements for Web Audio Worklets. Switching to localhost will resolve that immediately."
+    },
+    {
+      "speaker": 1,
+      "start": 46.0,
+      "end": 51.5,
+      "text": "That worked right away, thank you so much for the quick help!"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "clip2_tech_standup",
+  "title": "Engineering Daily Standup",
+  "duration": 48.0,
+  "speakerCount": 2,
+  "turns": [
+    {
+      "speaker": 0,
+      "start": 0.5,
+      "end": 8.2,
+      "text": "Good morning team, let's start the standup. I finished migrating the database schemas to Prisma yesterday."
+    },
+    {
+      "speaker": 1,
+      "start": 8.5,
+      "end": 17.1,
+      "text": "Great progress. On my end, the BullMQ audio worker queue is tested and passing with local Redis."
+    },
+    {
+      "speaker": 0,
+      "start": 17.4,
+      "end": 26.8,
+      "text": "Any blockers with the 16 kilohertz FFmpeg conversion or Docker Compose setup?"
+    },
+    {
+      "speaker": 1,
+      "start": 27.1,
+      "end": 35.5,
+      "text": "None so far. Both Docker containers start up cleanly under Windows PowerShell."
+    },
+    {
+      "speaker": 0,
+      "start": 35.9,
+      "end": 42.4,
+      "text": "Perfect. Let's merge the pull request and proceed with the frontend player integration."
+    },
+    {
+      "speaker": 1,
+      "start": 42.8,
+      "end": 47.5,
+      "text": "Sounds good, I will deploy the build right after standup."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "transcribe-app",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@transcribe/api",
+    "dev:web": "npm run dev --workspace=@transcribe/web",
+    "build:api": "npm run build --workspace=@transcribe/api",
+    "build:web": "npm run build --workspace=@transcribe/web",
+    "build": "npm run build:api && npm run build:web",
+    "test": "npx vitest run --config apps/api/vitest.config.ts",
+    "test:diagnostic": "npx tsx eval/pipeline_diagnostic.ts",
+    "test:e2e": "npx playwright test",
+    "prisma:generate": "npm run prisma:generate --workspace=@transcribe/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@transcribe/api",
+    "lint": "npx eslint .",
+    "format": "npx prettier --write .",
+    "format:check": "npx prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@typescript-eslint/eslint-plugin": "^8.33.1",
+    "@typescript-eslint/parser": "^8.33.1",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.1"
+  }
+}

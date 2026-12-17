@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Transcribe Studio — Manual Testing & Quality Assurance Protocol</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+
+    *, *:before, *:after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 10pt;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover {
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 90vh;
+      padding: 40px 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-primary { background: #e0e7ff; color: #4338ca; }
+    .badge-success { background: #dcfce7; color: #15803d; }
+    .badge-warn { background: #fef3c7; color: #b45309; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; }
+
+    h1 {
+      font-size: 24pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 16px 0 8px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 12pt;
+      color: #64748b;
+      margin-bottom: 30px;
+      max-width: 600px;
+    }
+
+    .meta-box {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 9pt;
+    }
+
+    .meta-item strong {
+      color: #334155;
+    }
+
+    .section-header {
+      border-bottom: 2px solid #4f46e5;
+      padding-bottom: 6px;
+      margin-top: 30px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      page-break-after: avoid;
+    }
+
+    .section-title {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .test-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      overflow: hidden;
+    }
+
+    .test-header {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .test-id {
+      font-weight: 700;
+      color: #4f46e5;
+      font-size: 9.5pt;
+    }
+
+    .test-name {
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 10pt;
+      margin-left: 8px;
+    }
+
+    .test-body {
+      padding: 12px 14px;
+    }
+
+    table.test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin: 4px 0;
+    }
+
+    table.test-table th {
+      text-align: left;
+      padding: 6px 10px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      border: 1px solid #e2e8f0;
+      width: 25%;
+    }
+
+    table.test-table td {
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    .expected-box {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 9pt;
+      color: #166534;
+    }
+
+    .bottleneck-box {
+      background: #fffbeb;
+      border-left: 3px solid #f59e0b;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 8.5pt;
+      color: #92400e;
+    }
+
+    .checkbox-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    .box-square {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #94a3b8;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .notes-box {
+      border: 1px dashed #cbd5e1;
+      background: #fafafa;
+      height: 40px;
+      margin-top: 8px;
+      border-radius: 4px;
+      padding: 6px;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+
+    .log-sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 8.5pt;
+    }
+
+    .log-sheet-table th, .log-sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .log-sheet-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <div class="cover">
+    <div>
+      <span class="badge badge-primary">Quality Assurance & Verification</span>
+      <h1>Transcribe Studio</h1>
+      <div class="subtitle">Manual Testing Protocol, Step-by-Step Directions, and Expected Results Guide</div>
+    </div>
+
+    <div style="background: #eef2ff; border-left: 4px solid #4f46e5; padding: 14px 18px; border-radius: 4px; font-size: 9.5pt; color: #3730a3; margin: 20px 0;">
+      <strong>Purpose of this manual:</strong> This guide provides human testers and developers with an exhaustive checklist of test directions, acceptance criteria, and failure indicators to thoroughly test WAV file processing, live microphone transcription, speaker diarization, translations, and AI insights. Use the included report sheet to record specific bottlenecks, latencies, and edge-case errors.
+    </div>
+
+    <div class="meta-box">
+      <div class="meta-item"><strong>Target Frontend:</strong> http://localhost:3000</div>
+      <div class="meta-item"><strong>Target Backend:</strong> http://localhost:4000</div>
+      <div class="meta-item"><strong>WebSocket Protocol:</strong> ws://localhost:4000/ws/live</div>
+      <div class="meta-item"><strong>Supported Formats:</strong> WAV, MP3, MP4, M4A, FLAC</div>
+      <div class="meta-item"><strong>Operating System:</strong> Windows (PowerShell)</div>
+      <div class="meta-item"><strong>Audio Standard:</strong> 16 kHz Mono 16-bit PCM</div>
+    </div>
+
+    <div style="margin-top: 40px; font-size: 8.5pt; color: #64748b;">
+      Document generated: October 2026 • Transcribe Studio Verification Suite • Confidential
+    </div>
+  </div>
+
+  <!-- SECTION 1: SYSTEM PRE-FLIGHT CHECKS -->
+  <div class="section-header">
+    <div class="section-title">1. System Pre-Flight & Health Checks</div>
+    <span class="badge badge-success">Prerequisite</span>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-01</span>
+        <span class="test-name">Backend API & Database Health Check</span>
+      </div>
+      <span class="badge badge-primary">Connectivity</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Open browser to <code>http://localhost:4000/api/health</code>.</td></tr>
+        <tr><th>Input Parameters</th><td>HTTP GET request.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Returns JSON <code>{"ok": true}</code> with HTTP 200 within &lt; 200 ms.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> If connection refused, verify that <code>npm run dev:api</code> is running in PowerShell.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Latency Observed: _______ ms</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-02</span>
+        <span class="test-name">Frontend Web App Header Health Badge</span>
+      </div>
+      <span class="badge badge-primary">UI Feedback</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Navigate to <code>http://localhost:3000</code> in Chrome or Edge. Inspect the top-right navigation header.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Green pill badge reading <strong>"API Connected"</strong> with a checkmark icon. Header should be clean without flickering or disconnection warnings.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> Red badge "API Offline (Port 4000)" indicates CORS issue or stopped backend server.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: WAV FILE PIPELINE -->
+  <div class="section-header page-break">
+    <div class="section-title">2. WAV Audio Upload & Processing Pipeline</div>
+    <span class="badge badge-primary">Core Pipeline</span>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-03</span>
+        <span class="test-name">Standard WAV Upload & Normalization</span>
+      </div>
+      <span class="badge badge-primary">Upload</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Go to <strong>Upload</strong> tab. Drag and drop <code>apps/api/data/clip1.wav</code> (or any 1–3 min WAV audio). Select "English (US)". Click <strong>"Transcribe Audio"</strong>.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Upload progress bar moves smoothly from 0% to 100%. User is redirected to <strong>Jobs</strong> tab. Job row appears with original filename, duration, and status badge <strong>"Queued"</strong> &rarr; <strong>"Processing"</strong> &rarr; <strong>"Done"</strong> within 3–8 seconds.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> Note the seconds taken from upload completion to "Done". If status hangs in "Queued", BullMQ or Redis is unresponsive. If it turns "Failed", check terminal for FFmpeg normalization error.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Total Processing Time: _______ s</div>
+      <div class="notes-box">Tester Observations / Bottlenecks:</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-04</span>
+        <span class="test-name">Oversized & Invalid File Validation</span>
+      </div>
+      <span class="badge badge-danger">Validation</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>1. Attempt to upload a non-audio file (e.g. <code>document.pdf</code> or <code>image.png</code>).<br>2. Attempt to upload an audio file exceeding 50 MB limit.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> UI rejects the file immediately with a clean toast or alert explaining the reason: "Invalid file type. Please upload audio or video" or "File exceeds 50 MB limit". No unhandled network crash.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: TRANSCRIPT VIEWER & AUDIO SEEKING -->
+  <div class="section-header">
+    <div class="section-title">3. Transcript Viewer, Seeking & Playback</div>
+    <span class="badge badge-primary">Viewer</span>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-05</span>
+        <span class="test-name">HTTP 206 Partial Content Audio Seeking</span>
+      </div>
+      <span class="badge badge-success">Audio Engine</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>In <strong>Jobs</strong>, click on the completed job to open <strong>Transcript Viewer</strong>. Press Play on the audio bar. Drag the seek slider to the middle and end of the track.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Audio begins playing immediately with zero buffer stutter. Dragging the seeker instantly jumps to the timestamp (HTTP 206 range response). Current time and duration meters update smoothly.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> If dragging causes audio to restart from 0:00 or audio halts, range requests are missing or file path resolution failed.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Seek Latency: Instant [ ] Laggy [ ]</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-06</span>
+        <span class="test-name">Bi-Directional Click-to-Seek Synchronization</span>
+      </div>
+      <span class="badge badge-primary">Interactive</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>1. Click directly on any speaker turn card in the transcript list.<br>2. Let audio play and observe the active turn card.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Clicking a turn immediately jumps audio to that turn's exact <code>start</code> timestamp. During playback, the active speaker card highlights with an indigo/violet border and smoothly auto-scrolls into view.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-07</span>
+        <span class="test-name">Playback Speed & Speaker Renaming</span>
+      </div>
+      <span class="badge badge-primary">Controls</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>1. Click the speed button (1.0x &rarr; 1.25x &rarr; 1.5x &rarr; 2.0x &rarr; 0.75x).<br>2. Click on a speaker label (e.g. "Speaker 1"), type "Dr. Sarah", and press Enter.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Audio pitch and tempo shift accurately with speed changes. Renaming updates all turns for that speaker across the entire transcript instantly.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: EXPORTERS & TRANSLATION -->
+  <div class="section-header page-break">
+    <div class="section-title">4. Subtitle Exporters & Multi-Language Translation</div>
+    <span class="badge badge-primary">Export & NLP</span>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-08</span>
+        <span class="test-name">SRT / VTT / TXT / JSON Subtitle Export</span>
+      </div>
+      <span class="badge badge-success">Export</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>In the viewer, click <strong>"Export"</strong> and download all 4 formats: SRT, VTT, TXT, JSON. Open the downloaded files in a text editor.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong><br>
+        • <strong>SRT:</strong> Subtitle index, timestamps formatted as <code>00:00:01,200 --&gt; 00:00:04,500</code>, and speaker text.<br>
+        • <strong>VTT:</strong> Starts with <code>WEBVTT</code> header and dot-separated milliseconds.<br>
+        • <strong>TXT:</strong> Clean speaker-labelled paragraphs.<br>
+        • <strong>JSON:</strong> Structured array of Turn objects with start, end, speaker, and text.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-09</span>
+        <span class="test-name">Multi-Language Translation with Speaker Retention</span>
+      </div>
+      <span class="badge badge-primary">Translation</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Click the <strong>Translate</strong> dropdown in the viewer. Select <strong>"Spanish (es)"</strong> or <strong>"French (fr)"</strong>. Wait for translation to load. Toggle between "Original" and "Translated".</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Text translates accurately into target language. Timestamps and speaker labels remain 100% identical. Toggling back to "Original" immediately displays English text from cache without reloading.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> Translation latency should be &lt; 4 seconds. If an error occurs, verify Gemini API key in backend config.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Translation Latency: _______ s</div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: LIVE MICROPHONE & WEBSOCKET STREAMING -->
+  <div class="section-header">
+    <div class="section-title">5. Live Microphone & WebSocket Streaming</div>
+    <span class="badge badge-danger">Live Audio</span>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-10</span>
+        <span class="test-name">AudioWorklet PCM Streaming & Microphone Capture</span>
+      </div>
+      <span class="badge badge-danger">Hardware</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Navigate to <strong>Live Mic</strong> tab. Click <strong>"Start Recording"</strong>. Allow microphone access in browser prompt. Speak clearly: <em>"Testing live transcription with speaker diarization."</em></td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Pulsing red recording indicator appears. Elapsed timer increments (0:01, 0:02...). Audio level meter reacts dynamically to your voice volume.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> If browser displays "Microphone capture requires secure context (HTTPS)", verify you are on <code>localhost</code> or a secure domain.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-11</span>
+        <span class="test-name">Real-Time Partials vs Final Turn Transition</span>
+      </div>
+      <span class="badge badge-primary">Streaming</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>While recording, speak continuously for 5 seconds, then pause completely for 1.5 seconds.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong><br>
+        1. <strong>Interim / Partial:</strong> Gray italicized text appears while speaking within &lt; 1.0s.<br>
+        2. <strong>VAD & Final Turn:</strong> Upon pausing for ~600ms, the interim text solidifies into a permanent speaker turn (e.g. "Speaker 0" card with blue badge).<br>
+        3. Starting speech again initiates the next turn without clearing prior turns.
+      </div>
+      <div class="bottleneck-box">
+        <strong>What to note / Failure signs:</strong> Note the perceived delay from speaking a word until it appears on screen. Is it acceptable (&lt; 1s) or delayed (&gt; 2s)?
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Perceived Latency: _______ ms</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-12</span>
+        <span class="test-name">Session Finalization, WAV Packaging & Auto-Save</span>
+      </div>
+      <span class="badge badge-success">Persistence</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>After recording 3–4 sentences, click <strong>"Stop & Save Session"</strong>.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Session stops immediately. Backend stitches accumulated 16kHz PCM chunks into a valid 44-byte RIFF WAV file, creates Job and Transcript records in PostgreSQL, and displays a green notification with a button: <strong>"Open Saved Transcript"</strong>. Clicking it loads the session in Transcript Viewer.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Saved Job ID: ____________________</div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: AI AGENT & DIAGNOSTICS -->
+  <div class="section-header page-break">
+    <div class="section-title">6. Cross-Transcript AI Agent & In-Browser Diagnostics</div>
+    <span class="badge badge-primary">AI & Observability</span>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-13</span>
+        <span class="test-name">AI Agent Cross-Transcript Search & Clickable Citations</span>
+      </div>
+      <span class="badge badge-primary">AI Agent</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Go to <strong>AI Agent</strong> tab. Type: <em>"What did the speakers discuss regarding artificial intelligence in healthcare?"</em></td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong> Agent executes read-only tools (<code>search_transcripts</code>, <code>get_segments</code>) and responds with factual key points. Each assertion is accompanied by a **clickable citation pill** (e.g. <code>[clip1.wav @ 0:20 - 0:33]</code>). Clicking a citation immediately navigates to that recording and seeks to 0:20.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL&nbsp;&nbsp;&nbsp;Citation Seeking Works: [ ] Yes&nbsp;&nbsp;[ ] No</div>
+    </div>
+  </div>
+
+  <div class="test-card">
+    <div class="test-header">
+      <div>
+        <span class="test-id">TC-14</span>
+        <span class="test-name">In-Browser Pipeline Diagnostics Suite</span>
+      </div>
+      <span class="badge badge-success">Diagnostics</span>
+    </div>
+    <div class="test-body">
+      <table class="test-table">
+        <tr><th>Action / Direction</th><td>Go to the new <strong>Diagnostics</strong> tab. Click <strong>"Test Mic & AudioWorklet"</strong>, then click <strong>"Test Live WebSocket Stream"</strong>. Finally click <strong>"Copy Diagnostic Report"</strong>.</td></tr>
+      </table>
+      <div class="expected-box">
+        <strong>Expected Result:</strong><br>
+        • Live VU meter responds dynamically to microphone input.<br>
+        • Live stream measures WebSocket Handshake, First Partial, and Final Turn latency in real time.<br>
+        • "Copy Diagnostic Report" copies a formatted Markdown report to your clipboard for documentation.
+      </div>
+      <div class="checkbox-box"><span class="box-square"></span> Status: [ ] PASS&nbsp;&nbsp;&nbsp;[ ] FAIL</div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: BOTTLENECK & DEFECT LOGGING SHEET -->
+  <div class="section-header">
+    <div class="section-title">7. QA Bottleneck & Defect Documentation Sheet</div>
+    <span class="badge badge-warn">Feedback Form</span>
+  </div>
+
+  <p style="font-size: 8.5pt; color: #64748b; margin-bottom: 10px;">
+    Use this table to record any delays, latency spikes, dropped audio, or UI flaws discovered during manual testing. Share these specific notes with the engineering assistant to fix.
+  </p>
+
+  <table class="log-sheet-table">
+    <thead>
+      <tr>
+        <th style="width: 8%;">Test ID</th>
+        <th style="width: 20%;">Issue / Bottleneck Description</th>
+        <th style="width: 15%;">Observed Latency / Timing</th>
+        <th style="width: 12%;">Severity</th>
+        <th style="width: 45%;">Reproduction Steps & Error Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TC-___</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>[ ] Low<br>[ ] Med<br>[ ] High</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td>TC-___</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>[ ] Low<br>[ ] Med<br>[ ] High</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td>TC-___</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>[ ] Low<br>[ ] Med<br>[ ] High</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td>TC-___</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>[ ] Low<br>[ ] Med<br>[ ] High</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td>TC-___</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>[ ] Low<br>[ ] Med<br>[ ] High</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td>TC-___</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>[ ] Low<br>[ ] Med<br>[ ] High</td>
+        <td>&nbsp;</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 30px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 8.5pt;">
+    <strong>Next Action:</strong> Once you have completed this test protocol and noted down any discrepancies, paste your findings or the copied Diagnostic Report in the chat. We will optimize the exact bottlenecks you identified.
+  </div>
+
+</body>
+</html>

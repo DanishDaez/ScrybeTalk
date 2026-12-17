@@ -1,0 +1,56 @@
+{
+  "id": "clip4_podcast_interview",
+  "title": "AI Frontiers Podcast Interview",
+  "duration": 64.0,
+  "speakerCount": 3,
+  "turns": [
+    {
+      "speaker": 0,
+      "start": 0.4,
+      "end": 7.5,
+      "text": "Welcome back to AI Frontiers. Today we are joined by Dr. Sarah Chen and engineer Liam Vance."
+    },
+    {
+      "speaker": 1,
+      "start": 7.8,
+      "end": 16.2,
+      "text": "Delighted to be here. We are eager to share our findings on multi-speaker FastConformer streaming models."
+    },
+    {
+      "speaker": 2,
+      "start": 16.6,
+      "end": 25.5,
+      "text": "Thanks for having us. From the infrastructure perspective, cache-aware streaming RNNT is a game changer."
+    },
+    {
+      "speaker": 0,
+      "start": 25.9,
+      "end": 33.8,
+      "text": "How does the streaming diarization maintain low latency while accurately distinguishing voices?"
+    },
+    {
+      "speaker": 1,
+      "start": 34.2,
+      "end": 44.5,
+      "text": "It uses rotary position embeddings and frame-level logits to update speaker clusters incrementally every few hundred milliseconds."
+    },
+    {
+      "speaker": 2,
+      "start": 44.9,
+      "end": 53.6,
+      "text": "The key benefit is that speech recognition and speaker attribution operate with under one second latency."
+    },
+    {
+      "speaker": 0,
+      "start": 54.0,
+      "end": 59.8,
+      "text": "That is a remarkable engineering achievement. Thank you both for explaining the architecture."
+    },
+    {
+      "speaker": 1,
+      "start": 60.1,
+      "end": 63.5,
+      "text": "Our pleasure, thanks for having us on the show."
+    }
+  ]
+}
